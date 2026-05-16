@@ -1,0 +1,183 @@
+🤖 AI-Powered Customer Support Insights Workflow
+
+An automated pipeline that analyzes customer support tickets, generates AI summaries, converts them to voiceover audio, and produces video reports — fully automated using Make.com.
+
+
+📌 Project Overview
+This workflow automates the end-to-end process of transforming raw customer support ticket data into rich, multimedia insight reports. It runs on a schedule, pulls live data from Google Sheets, analyzes it using AI, and delivers both an audio voiceover and a generated video summary — all without human intervention.
+The Problem it Solves:
+Support teams receive hundreds of tickets weekly. Manually reading, categorizing, and reporting on them is time-consuming and inconsistent. This workflow eliminates that bottleneck by using AI to do the heavy lifting — automatically, repeatedly, and at scale.
+The Result:
+A weekly auto-generated multimedia report containing:
+
+A written AI summary of all support tickets
+An MP3 audio voiceover of the summary
+An MP4 AI-generated video report
+All outputs saved back to Google Sheets for tracking
+
+
+🔄 Workflow Logic
+Architecture Overview
+Schedule Trigger
+      ↓
+Google Sheets — Get All Rows
+      ↓
+Text Aggregator
+      ↓
+Bitdeer DeepSeek — Analyze & Summarize
+      ↓
+FPT TTS — Convert Summary to Voiceover
+      ↓
+PixVerse — Generate Video
+      ↓
+Google Sheets — Save Output URLs
+Step-by-Step Module Breakdown
+#ModulePurposeOutput1Schedule TriggerRuns the workflow automatically on a set schedule (daily/weekly)Triggers the flow2Google Sheets — Get All RowsPulls all customer support ticket rows from the data sheetCollection of all ticket rows3Text AggregatorJoins all message_body fields from every ticket into a single block of textOne combined text string4Bitdeer DeepSeekSends the combined ticket text to DeepSeek V4 Pro via Bitdeer AI API for analysisWritten summary report with sentiment, clusters, and escalation patterns5FPT TTSSends the AI summary to FPT AI's Text-to-Speech API to generate a voiceoverMP3 audio URL6PixVerseUses the AI summary as a prompt to generate an AI video reportMP4 video URL7Google Sheets — Add RowSaves the audio URL and video URL back into Google SheetsSaved record with timestamps
+Data Flow Detail
+Ticket Data (Google Sheets) → Raw customer messages, categories, sentiment flags, and statuses are pulled in bulk.
+Text Aggregator → All individual ticket message_body values are concatenated into one large text block, giving DeepSeek the full picture.
+DeepSeek Analysis → The AI produces a structured report covering:
+
+Overall sentiment summary (positive/negative/neutral trends)
+Top issue clusters (grouped by category and volume)
+Escalation patterns (tickets marked as escalated and why)
+Key insights and recommendations
+
+FPT TTS → The summary text is sent to FPT AI's Vietnamese/English TTS engine, returning a hosted MP3 audio file URL.
+PixVerse → The summary is used as a text prompt to generate a short AI video (5 seconds, 16:9, 540p) that visually represents the weekly report.
+Google Sheets → Both the audio and video URLs are written into a new row for archiving and sharing.
+
+🔌 APIs Used
+1. Bitdeer AI — DeepSeek V4 Pro
+
+Endpoint: https://api-inference.bitdeer.ai/v1/chat/completions
+Model: deepseek-ai/DeepSeek-V4-Pro
+Purpose: Natural language analysis of customer support tickets
+Auth: API Key via Authorization header
+Docs: Bitdeer AI Platform
+
+2. FPT AI — Text to Speech v5
+
+Endpoint: https://api.fpt.ai/hmi/tts/v5
+Purpose: Converts the DeepSeek text summary into a spoken audio MP3
+Auth: API Key via api-key header
+Output: Hosted MP3 file URL
+Docs: FPT AI TTS
+
+3. PixVerse — Text to Video
+
+Endpoint: https://app-api.pixverse.ai/openapi/v2/video/text/generate
+Purpose: Generates a short AI video using the summary as a text prompt
+Auth: API Key via API-KEY header
+Parameters: model: v3.5, aspect_ratio: 16:9, duration: 5, quality: 540p
+Docs: PixVerse API
+
+
+💼 Business Impact
+The Problem
+Customer support teams are overwhelmed with ticket volume. Weekly reporting is manual, slow, and often skipped. Key trends — like recurring complaints or escalation spikes — go unnoticed until they become crises.
+The Solution
+This workflow delivers automated, AI-powered insight reports that:
+Impact AreaBeforeAfterReporting Time2–4 hours manually~2 minutes automatedConsistencyVaries by analystStandardized every runInsight DepthSurface-level countsAI-clustered patterns + sentimentAccessibilityText reports onlyAudio + Video formatFrequencyWeekly if rememberedScheduled, never missed
+Key Business Benefits
+
+Faster Decision Making — Management receives multimedia summaries without waiting for analyst reports
+Trend Detection — AI identifies escalation patterns humans might miss across hundreds of tickets
+Scalability — Works the same whether there are 20 tickets or 2,000
+Multi-format Output — Audio for on-the-go consumption, video for presentations and stakeholder sharing
+Cost Reduction — Eliminates hours of manual reporting work per week
+
+
+✅ Proof of Execution
+Make.com Scenario — All Modules Successful
+All 7 modules executed with green checkmarks on a live run:
+
+✅ Tools — Basic Trigger (1 execution)
+✅ Google Sheets — Search Rows (19 rows retrieved)
+✅ Tools — Text Aggregator (20 items aggregated)
+✅ HTTP — Bitdeer DeepSeek /v1/chat/completions (summary generated)
+✅ HTTP — FPT TTS /hmi/tts/v5 (audio URL returned)
+✅ HTTP — PixVerse /openapi/v2/video/text/generate (video generated)
+✅ Google Sheets — Add a Row (URLs saved)
+
+Sample DeepSeek Output
+Overall Sentiment Summary:
+The overall sentiment is mixed with a lean towards neutral-to-positive purchasing intent. 
+Customers are highly inquisitive and detail-oriented, focusing on health/safety, 
+compatibility, and post-purchase processes. There is a significant undercurrent of 
+frustration related to post-purchase issues (delays, wrong items, refunds).
+
+Top Issue Clusters:
+1. Material Safety & Allergies — High volume
+2. Personalization & Gifting — High volume  
+3. Shipping, Orders & Logistics — High volume
+4. Strap Compatibility & Options — Medium-High volume
+5. Servicing & Maintenance — Medium volume
+Output URLs
+OutputURL🔊 FPT Audio VoiceoverSaved in Google Sheets Column Q🎬 PixVerse VideoSaved in Google Sheets Column R
+Screenshots
+See /screenshots/ folder in this repository for:
+
+Make.com canvas with all green checkmarks
+DeepSeek summary output
+FPT TTS audio URL output
+PixVerse video output
+Google Sheets with saved URLs
+
+
+⚙️ How to Run
+Prerequisites
+
+Make.com account (free tier works)
+Google Sheets with customer support ticket data
+API Keys for:
+
+Bitdeer AI — DeepSeek access
+FPT AI — TTS access
+PixVerse Platform — Video generation (requires API credits)
+
+
+
+Setup Steps
+1. Import the Blueprint
+
+Go to Make.com → Create new scenario
+Click ⋯ → Import Blueprint
+Upload workflow/workflow-blueprint.json
+
+2. Connect Google Sheets
+
+Link your Google account
+Set the spreadsheet and sheet name in both Google Sheets modules
+Make sure your sheet has a message_body column
+
+3. Set API Keys
+
+Bitdeer: In HTTP module → Header Authorization: Bearer YOUR_KEY
+FPT AI: In HTTP module → Header api-key: YOUR_KEY
+PixVerse: In HTTP module → Header API-KEY: YOUR_KEY
+
+4. Configure the Schedule
+
+Set the trigger interval (daily, weekly, etc.)
+Click Run once to test
+
+5. Verify Outputs
+
+Check Make.com execution log for green checkmarks
+Open Google Sheets to confirm new row with audio and video URLs
+
+Notes
+
+PixVerse API requires a paid API Platform plan for video generation
+FPT TTS returns an async URL — audio may take a few seconds to be available
+DeepSeek prompt is limited to 500 characters for PixVerse video generation
+
+
+👥 Team & Competition
+Built for an AI workflow automation competition using:
+
+Make.com — Workflow automation platform
+Bitdeer AI — DeepSeek V4 Pro language model
+FPT AI — Vietnamese/English Text-to-Speech
+PixVerse — AI video generation
